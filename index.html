@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OSI-modellen – superenkelt steg för steg</title>
+<style>
+:root{--bg:#101827;--panel:#1b2a40;--panel2:#243852;--text:#f2f6fc;--muted:#c0ccda;--accent:#70dfce;--line:#405571;--ok:#7de0a5;--warn:#ffd27a}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#0d1726,#172942);color:var(--text);font:17px/1.6 system-ui,Segoe UI,sans-serif}
+header,main{max-width:1080px;margin:auto;padding-left:18px;padding-right:18px}header{padding-top:26px;padding-bottom:12px}main{padding-bottom:42px}
+h1{font-size:clamp(1.8rem,4vw,2.7rem);line-height:1.12;margin:8px 0}h2{font-size:1.45rem;line-height:1.25;margin:0 0 10px}h3{font-size:1.1rem;margin:0 0 7px}.muted{color:var(--muted)}.lead{font-size:1.1rem;color:#dce7f3;max-width:850px}
+.pill{display:inline-block;padding:4px 11px;border-radius:99px;background:#29445a;color:#d7f8f2;font-size:.85rem;font-weight:700}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 18px}.tab,button{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:10px 14px;cursor:pointer}.tab[aria-selected=true],button.primary{background:var(--accent);color:#08231f;border-color:var(--accent);font-weight:800}button:disabled{opacity:.45;cursor:not-allowed}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:20px;margin-bottom:16px;box-shadow:0 10px 28px #0002}.hidden{display:none}.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}.callout{background:#263c54;border-left:5px solid var(--accent);border-radius:10px;padding:13px 15px;margin:13px 0}.bigword{font-size:1.25rem;font-weight:850;color:var(--accent)}.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stepcard{background:#22364e;border:1px solid var(--line);border-radius:12px;padding:13px}.progress{height:9px;background:#34465e;border-radius:20px;overflow:hidden;margin:12px 0}.progress span{display:block;height:100%;background:var(--accent);width:0}
+.layerlist{display:flex;flex-direction:column;gap:7px}.layerbtn{display:grid;grid-template-columns:42px 1fr 26px;gap:9px;align-items:center;text-align:left;width:100%;padding:11px;background:#22364e}.layerbtn.active{border:2px solid var(--accent);background:#2a4860}.layerbtn.done{border-color:#5ba982}.number{font-size:1.15rem;font-weight:900;color:var(--accent)}.layerbtn small{color:var(--muted);font-size:.87rem}.detail{min-height:390px}.definition{font-size:1.08rem}.analogy{background:#263e55;border-radius:12px;padding:13px;margin:12px 0}.packet{font-family:ui-monospace,Consolas,monospace;background:#0d1725;border:1px solid #49617e;border-radius:10px;padding:13px;overflow-wrap:anywhere;color:#bff7e9}.footer{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:18px}.tag{font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;color:var(--accent);font-weight:800}.choice{display:block;width:100%;text-align:left;margin:8px 0}.choice.good{border-color:var(--ok);background:#1b453b}.choice.bad{border-color:#ff9999;background:#4b2b35}.feedback{background:#263e55;padding:13px;border-radius:10px;margin-top:12px}.glossary{display:grid;grid-template-columns:1fr 1fr;gap:9px}.term{background:#22364e;border:1px solid var(--line);border-radius:10px;padding:11px}.term strong{color:var(--accent)}.small{font-size:.92rem}
+
+.journey-visual{display:grid;grid-template-columns:1fr auto 1fr auto 1fr auto 1fr auto 1fr;gap:8px;align-items:center;background:#142237;border:1px solid var(--line);border-radius:15px;padding:15px;margin:14px 0}
+.visual-step{min-width:0;text-align:center;display:flex;flex-direction:column;align-items:center;gap:7px}
+.visual-step strong{font-size:.92rem;line-height:1.25}.visual-step small{font-size:.78rem;color:var(--muted);line-height:1.35}
+.visual-arrow{font-size:1.5rem;color:var(--accent);font-weight:900}
+.paper-icon{width:62px;height:76px;background:#f4f0dc;color:#24344a;border:2px solid #d5cfb6;border-radius:4px;position:relative;padding:5px;font-weight:900;box-shadow:4px 4px 0 #8291a3}
+.paper-icon span{font-size:.75rem}.paper-icon i{display:block;height:3px;background:#a5a18e;margin:5px 5px}
+.mini-sheets{display:grid;grid-template-columns:repeat(4,23px);gap:3px;transform:rotate(-5deg)}
+.mini-sheets span,.rebuild-icon span{background:#f4f0dc;color:#1b2a40;border:1px solid #b9b39f;font-size:.7rem;font-weight:800;padding:6px 0;border-radius:2px}
+.envelope-icon{width:76px;height:55px;border:2px solid #e8d9ae;border-radius:5px;background:#d9c99d;color:#293449;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.envelope-icon b{font-size:1.8rem}.envelope-icon small{position:absolute;right:3px;bottom:2px;font-size:.48rem;line-height:1.15;background:#f8f2df;padding:2px}
+.post-network{display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--accent);font-weight:900;font-size:.8rem}
+.post-network b{font-size:1.5rem;color:#f2d18a}
+.rebuild-icon{display:grid;grid-template-columns:repeat(3,22px);gap:3px}
+.osi-stack{max-width:760px;margin:16px auto 12px;display:flex;flex-direction:column;gap:4px}
+.osi-row{display:grid;grid-template-columns:38px 1.1fr 1fr;align-items:center;gap:9px;padding:8px 12px;border-radius:7px;color:#0c1a28;min-height:42px}
+.osi-row b{background:#102238;color:#fff;border-radius:6px;text-align:center;padding:3px}
+.osi-row strong{font-size:.9rem}.osi-row span{font-size:.82rem}
+.l1{background:#f0c46d}.l2{background:#e8a879}.l3{background:#e9d889}.l4{background:#8fd3b1}.l5{background:#86c9d8}.l6{background:#9db6e8}.l7{background:#c1a6e8}
+@media(max-width:900px){.journey-visual{grid-template-columns:1fr;gap:5px}.visual-arrow{transform:rotate(90deg);font-size:1.2rem}.visual-step{padding:5px}.visual-step small{max-width:230px}.osi-row{grid-template-columns:32px 1fr}.osi-row span{grid-column:2}}
+@media(max-width:720px){.grid,.steps,.glossary{grid-template-columns:1fr}.panel{padding:15px}.detail{min-height:0}}
+</style>
+</head>
+<body>
+<header>
+ <span class="pill">Grundläggande nivå · förklarat enkelt</span>
+ <h1>OSI-modellen – hur hittar ett meddelande fram?</h1>
+ <p class="lead">Vi ska följa ett meddelande från en dator till en annan. Vi förklarar svåra ord med enkla exempel – men vi behåller de riktiga namnen på de sju lagren.</p>
+</header>
+<main>
+<nav aria-label="Övningens delar">
+ <button class="tab" data-page="start" aria-selected="true">1. Förstå uppdraget</button>
+ <button class="tab" data-page="layers" aria-selected="false">2. De sju lagren</button>
+ <button class="tab" data-page="journey" aria-selected="false">3. Följ meddelandet</button>
+ <button class="tab" data-page="quiz" aria-selected="false">4. Testa dig</button>
+</nav>
+
+<section id="start" class="page panel">
+ <div class="tag">Börja här</div><h2>Tänk dig att du skickar ett brev</h2>
+ <p>Du sitter vid <strong>Dator A</strong>. Du skriver ett meddelande till en kompis som sitter vid <strong>Dator B</strong>.</p>
+ <div class="packet">HEJ! VI SES I MORGON.</div>
+ <p>Hur kan datorn veta vad den ska göra med meddelandet? Hur hittar det till rätt dator? Och hur blir det till slut text på kompisens skärm?</p>
+ <div class="callout"><strong>OSI-modellen är som en karta.</strong><br>Den delar upp nätverkskommunikation i sju delar. Varje del kallas ett <strong>lager</strong> och har en egen uppgift. Tillsammans hjälper lagren informationen att komma fram.</div>
+ <h3>Se hela resan – från stort papper till mottagarens dator</h3>
+ <p>Följ bilderna från vänster till höger. Samma idé används i nätverk: information delas upp, märks med adresser och skickas vidare.</p>
+ <div class="journey-visual" aria-label="Illustration av hur ett meddelande delas upp, adresseras, skickas och sätts ihop">
+  <div class="visual-step">
+   <div class="visual-icon paper-icon"><span>A1</span><i></i><i></i><i></i><i></i></div>
+   <strong>1. Ett stort papper</strong><small>Hela texten finns här från början.</small>
+  </div>
+  <div class="visual-arrow">➜</div>
+  <div class="visual-step">
+   <div class="mini-sheets"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span></div>
+   <strong>2. Dela upp texten</strong><small>Små delar får plats i A5-kuvert.</small>
+  </div>
+  <div class="visual-arrow">➜</div>
+  <div class="visual-step">
+   <div class="envelope-icon"><b>✉</b><small>Till: Alex<br>Gatan 1</small></div>
+   <strong>3. Skriv adress</strong><small>Varje kuvert får mottagarens adress.</small>
+  </div>
+  <div class="visual-arrow">➜</div>
+  <div class="visual-step">
+   <div class="post-network"><span>POST</span><b>⇄</b><span>ROUTER</span></div>
+   <strong>4. Sortera och skicka</strong><small>Postkontor ≈ router. Lokal sortering ≈ switch.</small>
+  </div>
+  <div class="visual-arrow">➜</div>
+  <div class="visual-step">
+   <div class="rebuild-icon"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span></div>
+   <strong>5. Sätt ihop igen</strong><small>Mottagaren ordnar delarna i rätt ordning.</small>
+  </div>
+ </div>
+ <div class="callout"><strong>Samma grundidé i nätverket:</strong> Transportskiktet kan dela upp data och hjälpa mottagaren att få ihop delarna. Nätskiktet använder IP-adresser för att hitta rätt nätverk. Routrar skickar paket mellan nätverk och switchar kopplar ihop enheter i ett lokalt nätverk.</div>
+ <h3>Jämför med att skicka ett stort papper med posten</h3>
+ <p>Tänk dig att du har skrivit en lång text på ett jättestort <strong>A1-papper</strong>. Du vill skicka hela texten till en kompis, men papperet är för stort för ett vanligt <strong>A5-kuvert</strong>.</p>
+ <div class="callout">
+  <strong>Vad kan du göra?</strong>
+  <ol>
+   <li>Du delar upp A1-papperet i 16 mindre delar som får plats i A5-kuvert.</li>
+   <li>Du numrerar delarna: 1 av 16, 2 av 16, 3 av 16 och så vidare.</li>
+   <li><strong>På varje kuvert skriver du mottagarens namn och fullständiga adress.</strong> Annars vet posten inte vart brevet ska.</li>
+   <li>Posten sorterar breven och skickar dem vidare till rätt ort och utdelningsområde.</li>
+   <li>Din kompis tar emot kuverten, sorterar delarna efter numren och sätter ihop texten igen.</li>
+  </ol>
+ </div>
+ <div class="steps">
+  <div class="stepcard"><div class="bigword">A1 – originalet</div>Hela meddelandet finns samlat på ett stort papper.</div>
+  <div class="stepcard"><div class="bigword">A5 – mindre delar</div>Texten delas upp så att varje del blir lättare att skicka.</div>
+  <div class="stepcard"><div class="bigword">Adress + nummer</div>Adressen visar vart kuvertet ska. Numret visar vilken ordning delarna ska ha.</div>
+ </div>
+ <h3>Posten och nätverket – ungefär samma idé</h3>
+ <div class="grid">
+  <div class="stepcard"><strong>Postens sortering</strong><p>Postens sorteringscentraler läser adressen och hjälper brevet vidare mot rätt ort och område.</p><p class="muted small">Det liknar en <strong>router</strong>, som tittar på IP-adressen och skickar datapaketet vidare mot rätt nätverk.</p></div>
+  <div class="stepcard"><strong>Utdelning i området</strong><p>När brevet kommit till rätt område ska det vidare till rätt adress eller mottagare.</p><p class="muted small">En <strong>switch</strong> kopplar ihop enheter i ett lokalt nätverk och skickar data vidare till rätt ansluten enhet, bland annat med hjälp av MAC-adresser.</p></div>
+ </div>
+ <div class="callout"><strong>Kopplingen till datorn:</strong> När datorer skickar stora mängder data kan informationen delas upp i mindre delar. Transportskiktet (lager 4) hjälper till med transporten mellan programmen. Med till exempel TCP kan mottagaren få hjälp att upptäcka om data saknas och sätta ihop delarna i rätt ordning. IP-adressen hjälper datapaketet att hitta rätt nätverk, medan routrar skickar paket vidare mellan nätverk.</div>
+ <p class="muted small">Jämförelsen är en förenkling. En router är inte exakt samma sak som ett postkontor och en switch är inte en brevbärare. Men liknelsen hjälper oss att förstå skillnaden: routern hjälper data mellan nätverk, medan switchen förbinder enheter inom ett lokalt nätverk. Alla delar av ett datapaket behöver inte heller ta exakt samma väg.</p>
+
+ <div class="footer"><span></span><button class="primary" onclick="go('layers')">Lär känna de sju lagren →</button></div>
+</section>
+
+<section id="layers" class="page hidden">
+ <div class="panel">
+  <div class="tag">Del 2 · Lär känna lagren</div><h2>Sju lager – sju olika uppgifter</h2>
+  <p>OSI-modellen numrerar lagren från <strong>1 längst ner</strong> till <strong>7 högst upp</strong>. När vi skickar information går den från lager 7 ner mot lager 1.</p>
+  <div class="osi-stack" aria-label="OSI-modellens sju lager">
+   <div class="osi-row l7"><b>7</b><strong>Tillämpningsskiktet</strong><span>Programmet skriver meddelandet</span></div>
+   <div class="osi-row l6"><b>6</b><strong>Presentationsskiktet</strong><span>Format och kodning</span></div>
+   <div class="osi-row l5"><b>5</b><strong>Sessionsskiktet</strong><span>Dialogen hålls igång</span></div>
+   <div class="osi-row l4"><b>4</b><strong>Transportskiktet</strong><span>Delar upp och transporterar data</span></div>
+   <div class="osi-row l3"><b>3</b><strong>Nätskiktet</strong><span>IP-adress och vägval</span></div>
+   <div class="osi-row l2"><b>2</b><strong>Länkskiktet</strong><span>Ethernet och MAC-adress</span></div>
+   <div class="osi-row l1"><b>1</b><strong>Fysiska skiktet</strong><span>Kabel, fiber och radiosignaler</span></div>
+  </div>
+  <p class="muted small">Klicka på ett lager i listan nedanför för att läsa mer om det och se postjämförelsen.</p>
+  <div class="grid">
+   <div><div class="layerlist" id="layerButtons"></div></div>
+   <div class="panel detail" style="margin:0;background:#142237">
+    <div class="tag" id="lNum">Lager 7</div><h2 id="lName">Tillämpningsskiktet</h2>
+    <p class="definition" id="lExplain"></p>
+    <div class="analogy"><strong>Enkelt exempel</strong><p id="lExample" style="margin:5px 0 0"></p></div>
+    <p><strong>Kom ihåg:</strong> <span id="lRemember"></span></p>
+    <div class="callout"><strong>Så fungerar det med posten</strong><p id="lPost" style="margin:5px 0 0"></p></div>
+    <div class="callout small"><strong>Begrepp:</strong> <span id="lTerms"></span></div>
+   </div>
+  </div>
+  <div class="footer"><button onclick="go('start')">← Tillbaka</button><button class="primary" onclick="go('journey')">Följ ett meddelande →</button></div>
+ </div>
+</section>
+
+<section id="journey" class="page hidden">
+ <div class="panel">
+  <div class="tag">Del 3 · Ett meddelande på resa</div><h2>Nu skickar vi meddelandet!</h2>
+  <p>Tryck på <strong>Nästa steg</strong>. Läs vad lagret gör innan du går vidare. Tänk att varje lager hjälper till med en liten del av arbetet.</p>
+  <div class="steps journey-route" aria-label="Meddelandets väg mellan två datorer">
+   <div class="stepcard"><strong>💻 Dator A – skickar</strong><br>Informationen går neråt: lager 7 → lager 1</div>
+   <div class="stepcard"><strong>🌐 Nätverket</strong><br>Transporterar informationen mellan datorerna</div>
+   <div class="stepcard"><strong>💻 Dator B – tar emot</strong><br>Informationen går uppåt: lager 1 → lager 7</div>
+  </div>
+  <div class="progress"><span id="journeyBar"></span></div>
+  <div class="grid">
+   <div><h3>Dator A – skickar</h3><div class="layerlist" id="journeyLayers"></div></div>
+   <div class="panel detail" style="margin:0;background:#142237">
+    <div class="tag" id="jTag">Lager 7</div><h2 id="jTitle"></h2>
+    <p id="jWhat" class="definition"></p>
+    <div class="analogy"><strong>Vad händer med vårt meddelande?</strong><p id="jExample" style="margin:5px 0 0"></p></div>
+    <div class="packet" id="jPacket"></div>
+    <p class="muted small" id="jNote"></p>
+    <div class="footer"><button id="jPrev" onclick="move(-1)">← Föregående</button><button id="jNext" class="primary" onclick="move(1)">Nästa steg →</button></div>
+   </div>
+  </div>
+  <div class="callout"><strong>Viktigt!</strong> På vägen ner läggs information till för att hjälpa data fram. På mottagarens dator används informationen för att ta emot och förstå meddelandet. Detta kallas ofta <strong>inkapsling</strong> när information packas in lager för lager.</div>
+ </div>
+ <div class="panel">
+  <h2>Vad händer hos mottagaren?</h2>
+  <p>När informationen har kommit fram går arbetet uppåt igen: från lager 1 till lager 7. Till slut kan programmet visa texten för kompisen.</p>
+  <div class="steps">
+   <div class="stepcard"><strong>Dator A</strong><br>Skickar: lager 7 → lager 1</div>
+   <div class="stepcard"><strong>Nätverket</strong><br>Flyttar informationen mellan datorerna</div>
+   <div class="stepcard"><strong>Dator B</strong><br>Tar emot: lager 1 → lager 7</div>
+  </div>
+  <p class="muted small">Förenklad bild: riktiga nätverk använder olika protokoll och OSI-modellen är en modell som hjälper oss att förstå vad som behöver göras.</p>
+  <div class="footer"><span></span><button class="primary" onclick="go('quiz')">Jag vill testa mig →</button></div>
+ </div>
+</section>
+
+<section id="quiz" class="page panel hidden">
+ <div class="tag">Del 4 · Testa dig</div><h2>Kan du lagren?</h2>
+ <p>Välj ett svar. Om du svarar fel får du en ledtråd och kan försöka igen.</p>
+ <div class="progress"><span id="quizBar"></span></div>
+ <span class="pill" id="qNumber">Fråga 1 av 7</span>
+ <h3 id="qText" style="margin-top:14px"></h3><div id="qAnswers"></div>
+ <div id="qFeedback" class="feedback hidden" aria-live="polite"></div>
+ <div class="footer"><button onclick="go('layers')">Repetera lagren</button><button id="qNext" class="primary" disabled onclick="nextQ()">Nästa fråga →</button></div>
+ <div id="result" class="callout hidden"></div>
+</section>
+
+<section class="panel">
+ <h2>Ordlista – viktiga begrepp</h2>
+ <p class="muted">Du behöver inte kunna allt utantill direkt. Använd ordlistan när du stöter på ett nytt ord.</p>
+ <div class="glossary">
+  <div class="term"><strong>Protokoll</strong><br>Regler som bestämmer hur datorer ska kommunicera.</div>
+  <div class="term"><strong>Data</strong><br>Information som datorn skickar eller tar emot.</div>
+  <div class="term"><strong>IP-adress</strong><br>En logisk adress som hjälper information att hitta till rätt nätverk och dator.</div>
+  <div class="term"><strong>MAC-adress</strong><br>En adress som används för att identifiera ett nätverksgränssnitt på den lokala länken.</div>
+  <div class="term"><strong>TCP</strong><br>Ett transportprotokoll som bland annat kan kontrollera att data kommer fram i rätt ordning.</div>
+  <div class="term"><strong>UDP</strong><br>Ett transportprotokoll som skickar data utan samma leveranskontroller som TCP.</div>
+  <div class="term"><strong>Bit</strong><br>Den minsta informationsenheten i datorn: 0 eller 1.</div>
+  <div class="term"><strong>Inkapsling</strong><br>När information får extra uppgifter tillagda när den går ner genom lagren.</div>
+  <div class="term"><strong>Ethernet</strong><br>En vanlig teknik för nätverk, ofta med nätverkskabel.</div>
+  <div class="term"><strong>Portnummer</strong><br>Hjälper datorn att lämna data till rätt program eller tjänst.</div>
+ </div>
+</section>
+</main>
+<script>
+const layers=[
+{n:7,name:"Tillämpningsskiktet",easy:"Här använder ett program nätverket. Det är här du till exempel öppnar en webbsida eller skickar ett meddelande.",example:"Du skriver meddelandet i ett chattprogram och trycker på Skicka.",remember:"Programmet vill göra något över nätverket.",terms:"Program, nätverkstjänst, HTTP.",post:"Du bestämmer vad du vill skicka och skriver själva meddelandet på papperet. Det motsvarar innehållet som ett program vill skicka."},
+{n:6,name:"Presentationsskiktet",easy:"Här handlar det om hur informationen ser ut och är sparad så att den andra datorn kan förstå den. Informationen kan till exempel kodas, komprimeras eller krypteras.",example:"Texten görs om till ett format som mottagarens program kan tolka. Kryptering kan skydda informationen.",remember:"Hur ska informationen visas, kodas eller skyddas?",terms:"Format, teckenkodning, komprimering, kryptering.",post:"Du bestämmer vilket språk och vilken form texten ska ha så att mottagaren kan läsa den. Om du vill skydda innehållet kan du skriva i en kod som bara mottagaren förstår. Det liknar format och kryptering."},
+{n:5,name:"Sessionsskiktet",easy:"Här hanteras en session – alltså en dialog eller kontakt mellan två program. Lagret kan hjälpa till att starta, hålla igång och avsluta kontakten.",example:"Programmen håller reda på att de är mitt i samma kommunikation.",remember:"Hur hålls kontakten mellan programmen igång?",terms:"Session, dialog, anslutning.",post:"Du och kompisen har en pågående brevväxling. Ni vet att breven hör ihop med samma samtal, och så småningom avslutar ni brevväxlingen. Det liknar en session mellan program."},
+{n:4,name:"Transportskiktet",easy:"Här sköts transporten mellan programmen på de två datorerna. Tänk på A1-papperet som delas upp i mindre A5-delar och skickas i flera kuvert. På samma sätt kan digital information delas upp i mindre delar och sättas ihop igen hos mottagaren. Vissa protokoll kontrollerar att delarna kommer fram.",example:"Som med kuverten kan delarna behöva numreras och sättas ihop i rätt ordning. TCP kan hjälpa till att kontrollera att data kommer fram i rätt ordning.",remember:"Hur transporteras data mellan programmen – och hur får mottagaren ihop delarna igen?",terms:"TCP, UDP, portnummer, segment.",post:"Du delar A1-texten i mindre A5-delar, numrerar dem och skickar dem i flera kuvert. Mottagaren kontrollerar att delarna finns och sätter ihop dem i rätt ordning. Det liknar hur TCP kan hjälpa till att få data komplett och i rätt ordning."},
+{n:3,name:"Nätskiktet",easy:"Här får informationen hjälp att hitta genom olika nätverk till rätt IP-adress. Routrar använder information på det här lagret för att välja väg.",example:"Paketet behöver veta vilken IP-adress det ska till – ungefär som en adress på ett brev.",remember:"Vart ska informationen?",terms:"IP-adress, router, paket, vägval.",post:"På varje kuvert skriver du mottagarens adress. Postens sorteringscentraler läser adressen och skickar brevet vidare mot rätt ort. Det liknar IP-adressen och routern, som hjälper datapaketet vidare mot rätt nätverk."},
+{n:2,name:"Länkskiktet",easy:"Här ordnas överföringen på den lokala nätverkslänken, till exempel mellan datorn och routern. I Ethernet används bland annat MAC-adresser.",example:"Informationen görs till en Ethernet-ram som kan skickas på den lokala länken.",remember:"Hur skickas informationen på just den här nätverkslänken?",terms:"Ethernet, MAC-adress, ram (frame), switch.",post:"När brevet kommit till rätt lokala postområde sorteras det vidare till rätt utdelningsrunda eller mottagare. Det är en förenklad liknelse till hur en switch skickar data till rätt enhet inom ett lokalt nätverk med hjälp av MAC-adresser."},
+{n:1,name:"Fysiska skiktet",easy:"Här skickas ettor och nollor som signaler. Signalerna kan gå genom en kopparkabel, fiber eller trådlöst med radio.",example:"Bitarna 1 och 0 blir elektriska signaler i kabeln eller radiosignaler i luften.",remember:"Hur färdas bitarna rent fysiskt?",terms:"Bit, kabel, kontakt, fiber, radiosignal.",post:"Brevet måste transporteras fysiskt – kanske med lastbil, tåg, flyg och till sist brevbärare. I nätverket motsvaras det av signaler som går genom nätverkskabel, fiber eller luften som radiosignaler."}
+];
+let activeLayer=0,journey=0,q=0,score=0,locked=false;
+function go(id){document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x.dataset.page===id?'true':'false'));window.scrollTo({top:0,behavior:'smooth'})}
+document.querySelectorAll('.tab').forEach(x=>x.addEventListener('click',()=>go(x.dataset.page)));
+function drawLayerButtons(){let host=document.getElementById('layerButtons');host.innerHTML='';layers.forEach((l,i)=>{let b=document.createElement('button');b.className='layerbtn'+(i===activeLayer?' active':'');b.innerHTML=`<span class="number">${l.n}</span><span><strong>${l.name}</strong><br><small>${l.n===1?'Längst ner':l.n===7?'Högst upp':'Lager '+l.n}</small></span><span>›</span>`;b.onclick=()=>showLayer(i);host.appendChild(b)})}
+function showLayer(i){activeLayer=i;let l=layers[i];document.getElementById('lNum').textContent='Lager '+l.n;document.getElementById('lName').textContent=l.name;document.getElementById('lExplain').textContent=l.easy;document.getElementById('lExample').textContent=l.example;document.getElementById('lRemember').textContent=l.remember;document.getElementById('lTerms').textContent=l.terms;document.getElementById('lPost').textContent=l.post;drawLayerButtons()}
+function drawJourney(){let host=document.getElementById('journeyLayers');host.innerHTML='';layers.forEach((l,i)=>{let b=document.createElement('button');b.className='layerbtn'+(i===journey?' active':'');b.innerHTML=`<span class="number">${l.n}</span><span><strong>${l.name}</strong><br><small>${i<journey?'Genomgånget':i===journey?'Nu tittar vi här':'Kommer sedan'}</small></span><span>${i<journey?'✓':'›'}</span>`;b.onclick=()=>{journey=i;drawJourney()};host.appendChild(b)});
+let l=layers[journey];document.getElementById('jTag').textContent='Lager '+l.n;document.getElementById('jTitle').textContent=l.name;document.getElementById('jWhat').textContent=l.easy;document.getElementById('jExample').textContent=l.example;
+let payload=['Meddelande: HEJ! VI SES I MORGON.','Information i ett format som mottagaren kan tolka','Session: programmens dialog','Transport: data delas vid behov upp i mindre delar','IP-paket: från avsändarens IP till mottagarens IP','Ethernet-ram: information för den lokala länken','Bitar: 01001000 01000101 01001010'][journey];
+document.getElementById('jPacket').textContent=payload;document.getElementById('jNote').textContent='Postjämförelse: '+l.post+'  |  Begrepp: '+l.terms;document.getElementById('journeyBar').style.width=((journey+1)/7*100)+'%';document.getElementById('jPrev').disabled=journey===0;document.getElementById('jNext').textContent=journey===6?'Gå till kunskapstestet →':'Nästa steg →'}
+function move(d){if(d===1&&journey===6){go('quiz');return}journey=Math.max(0,Math.min(6,journey+d));drawJourney()}
+const questions=[
+{q:"Du trycker på Skicka i ett meddelandeprogram. Vilket lager ligger närmast programmet?",a:["Fysiska skiktet","Tillämpningsskiktet","Nätskiktet"],c:1,why:"Tillämpningsskiktet är lager 7. Det är här program använder nätverkstjänster."},
+{q:"Vilket lager handlar om format, kodning och kryptering?",a:["Presentationsskiktet","Länkskiktet","Sessionsskiktet"],c:0,why:"Presentationsskiktet (lager 6) handlar om hur informationen representeras och kan skyddas."},
+{q:"Vilket lager hanterar en session – en dialog mellan program?",a:["Transportskiktet","Sessionsskiktet","Fysiska skiktet"],c:1,why:"Sessionsskiktet (lager 5) hjälper till att starta, hålla igång och avsluta en dialog."},
+{q:"Vilket lager kan använda TCP och UDP?",a:["Transportskiktet","Nätskiktet","Presentationsskiktet"],c:0,why:"TCP och UDP hör till transportskiktet (lager 4). De används för transport mellan program."},
+{q:"Vilket lager använder IP-adresser för att hitta rätt väg?",a:["Länkskiktet","Nätskiktet","Fysiska skiktet"],c:1,why:"Nätskiktet (lager 3) använder IP-adresser och hjälper paket att hitta genom nätverk."},
+{q:"Vilket lager förknippas med Ethernet och MAC-adresser?",a:["Länkskiktet","Sessionsskiktet","Tillämpningsskiktet"],c:0,why:"Länkskiktet (lager 2) hanterar överföring på den lokala länken, till exempel Ethernet."},
+{q:"Kabeln skickar signaler som motsvarar ettor och nollor. Vilket lager?",a:["Nätskiktet","Presentationsskiktet","Fysiska skiktet"],c:2,why:"Fysiska skiktet (lager 1) hanterar signalerna och själva överföringsmediet."}
+];
+function showQ(){locked=false;let x=questions[q];document.getElementById('qNumber').textContent=`Fråga ${q+1} av ${questions.length}`;document.getElementById('quizBar').style.width=(q/questions.length*100)+'%';document.getElementById('qText').textContent=x.q;document.getElementById('qFeedback').classList.add('hidden');document.getElementById('qNext').disabled=true;document.getElementById('qNext').textContent=q===questions.length-1?'Visa resultat':'Nästa fråga →';document.getElementById('result').classList.add('hidden');let host=document.getElementById('qAnswers');host.innerHTML='';x.a.forEach((v,i)=>{let b=document.createElement('button');b.className='choice';b.textContent=v;b.onclick=()=>answer(i,b);host.appendChild(b)})}
+function answer(i,btn){if(locked)return;let x=questions[q];if(i!==x.c){btn.classList.add('bad');let f=document.getElementById('qFeedback');f.textContent='Inte riktigt. Läs ledtråden och försök igen. '+x.why;f.classList.remove('hidden');return}locked=true;score++;document.querySelectorAll('.choice').forEach(b=>b.disabled=true);btn.classList.add('good');let f=document.getElementById('qFeedback');f.textContent='Rätt! '+x.why;f.classList.remove('hidden');document.getElementById('qNext').disabled=false}
+function nextQ(){if(!locked)return;if(q<questions.length-1){q++;showQ()}else{document.getElementById('quizBar').style.width='100%';document.getElementById('qText').textContent='Du klarade kunskapstestet!';document.getElementById('qAnswers').innerHTML='';document.getElementById('qFeedback').classList.add('hidden');document.getElementById('qNext').disabled=true;let r=document.getElementById('result');r.textContent=`Du fick ${score} av ${questions.length} rätt. Bra jobbat! Du kan gå tillbaka och repetera lagren när du vill.`;r.classList.remove('hidden')}}
+showLayer(0);drawJourney();showQ();
+</script>
+</body></html>
